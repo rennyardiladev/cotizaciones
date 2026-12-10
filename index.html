@@ -226,9 +226,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   <section class="pro">
     <div class="pro-head">
       <span class="pro-badge">Plus</span>
-      <span class="pro-count" id="pro-count">3 documentos al mes en el plan gratis</span>
+      <span class="pro-count" id="pro-count">10 documentos gratis este mes</span>
     </div>
-    <p>El plan Plus va a quitar el límite de 3 documentos, dejar subir tu logo y quitar la marca de agua del PDF. Todavía no está a la venta: cuando esté, se activa desde aquí.</p>
+    <p>El plan Plus va a quitar el límite de 10 documentos, dejar subir tu logo y quitar la marca de agua del PDF. Todavía no está a la venta: cuando esté, se activa desde aquí.</p>
     <button type="button" class="btn btn-ghost btn-block" disabled>Plan Plus — próximamente</button>
   </section>
 
@@ -474,7 +474,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var FREE_POR_MES = 3;
+  var FREE_POR_MES = 10;
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
   var memoria = {};
@@ -579,8 +579,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     return c.n || 0;
   }
   function pintarContador() {
-    var n = cuentaMes();
-    $('#pro-count').textContent = (FREE_POR_MES - n) + ' de ' + FREE_POR_MES + ' documentos gratis este mes';
+    var quedan = Math.max(0, FREE_POR_MES - cuentaMes());
+    $('#pro-count').textContent = quedan === FREE_POR_MES
+      ? FREE_POR_MES + ' documentos gratis este mes'
+      : (quedan === 0
+        ? 'ya usaste los ' + FREE_POR_MES + ' gratis de este mes'
+        : 'te quedan ' + quedan + ' de ' + FREE_POR_MES + ' documentos gratis este mes');
   }
 
   /* ---- armar el PDF ---- */
