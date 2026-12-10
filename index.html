@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cotizaciones y cuentas de cobro en PDF: hazla en el celular</title>
+<meta name="description" content="Escribe tus datos una vez, agrega los items, aplica IVA si lo necesitas y baja tu cotizacion o cuenta de cobro en PDF lista para mandar por WhatsApp. Sin servidor, nada sale de tu telefono.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="Cotizaciones y cuentas de cobro en PDF">
+<meta property="og:description" content="Haz una cotizacion o cuenta de cobro en PDF desde el celular, sin instalar nada.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M32 22h26l14 14v42a4 4 0 0 1-4 4H32a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z' fill='none' stroke='%23f8fafc' stroke-width='6'/%3E%3Cpath d='M58 22v14h14' fill='none' stroke='%23f8fafc' stroke-width='6'/%3E%3Cpath d='M38 52h24M38 62h24M38 72h14' stroke='%23f8fafc' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+  --line:#e2e8f0; --line-2:#cbd5e1; --bg:#f1f5f9; --card:#ffffff;
+  --blue:#1d4ed8; --blue-600:#2563eb; --blue-50:#eff6ff;
+  --green:#15803d; --green-bg:#ecfdf5;
+  --amber:#b45309; --amber-bg:#fffbeb;
+  --red:#b91c1c; --red-bg:#fef2f2;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;
+  padding-bottom:env(safe-area-inset-bottom);font-size:16px;
+}
+.app{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+
+.hero{display:flex;gap:12px;align-items:flex-start;margin:4px 0 18px}
+.hero-mark{flex:0 0 auto;margin-top:2px}
+.hero h1{font-size:1.42rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.hero-sub{margin:0;color:var(--muted);font-size:.94rem}
+
+.card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-label{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:.84rem;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.field .hint{font-weight:500;color:var(--muted);font-size:.78rem}
+input[type=text],input[type=tel],input[type=date],input[type=number],textarea,select{
+  width:100%;font-family:inherit;font-size:1rem;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line-2);border-radius:12px;padding:11px 12px;min-height:46px;
+  -webkit-appearance:none;appearance:none;
+}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.chips{display:grid;grid-template-columns:1fr;gap:8px}
+.chip{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;
+  text-align:left;cursor:pointer;font-family:inherit;
+}
+.chip.is-active{border-color:var(--blue-600);background:var(--blue-50)}
+.chip-title{font-weight:700;font-size:.98rem;color:var(--ink)}
+.chip-meta{font-size:.82rem;color:var(--muted)}
+.chips-2{grid-template-columns:1fr 1fr}
+.chips-2 .chip{align-items:center;text-align:center}
+.chips-2 .chip-meta{font-size:.78rem}
+
+.btn{
+  font-family:inherit;font-size:.95rem;font-weight:600;border-radius:12px;
+  border:1.5px solid transparent;padding:11px 16px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-decoration:none;line-height:1.2;min-height:46px;
+}
+.btn-lg{padding:14px 18px;font-size:1rem}
+.btn-block{width:100%;margin-top:12px}
+.btn-primary{background:var(--blue-600);color:#fff}
+.btn-primary:active{background:var(--blue)}
+.btn-ghost{background:#fff;border-color:var(--line-2);color:var(--ink)}
+.btn-wa{background:#128c4a;color:#fff}
+.btn-mini{padding:8px 12px;font-size:.84rem;border-radius:10px;background:#fff;border-color:var(--line-2);color:var(--ink-2);min-height:38px}
+.btn[disabled]{opacity:.55;cursor:default}
+
+.note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.note strong{color:var(--ink-2)}
+.status{font-size:.88rem;color:var(--ink-2);margin:10px 0 0;min-height:1.2em}
+.status.is-error{color:var(--red)}
+.status.is-ok{color:var(--green)}
+
+/* items */
+.items{list-style:none;margin:0 0 12px;padding:0}
+.item-row{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfdff}
+.item-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.item-num{flex:0 0 auto;font-size:.78rem;font-weight:800;color:var(--muted)}
+.item-top .btn-mini{margin-left:auto;flex:0 0 auto}
+.item-line{display:flex;gap:10px;margin-top:8px}
+.item-line .field{margin-bottom:0;flex:1}
+.item-line .field.qty{flex:0 0 88px}
+.item-line .field.price{flex:1 1 130px}
+.item-sub{font-size:.8rem;color:var(--muted);margin-top:8px;text-align:right;font-variant-numeric:tabular-nums}
+.add{width:100%;margin-top:2px}
+
+/* totals */
+.totals{border-top:1.5px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+.totals div{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;color:var(--ink-2);padding:3px 0}
+.totals .grand{font-size:1.18rem;font-weight:800;color:var(--ink);border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+
+/* pro */
+.pro{background:#0f172a;color:#e2e8f0;border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.pro-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.pro-badge{background:#f8fafc;color:#0f172a;font-weight:800;font-size:.74rem;padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+.pro-count{font-size:.82rem;color:#cbd5e1}
+.pro p{font-size:.86rem;color:#cbd5e1;margin:0 0 10px}
+.pro .btn-ghost{background:transparent;border-color:#334155;color:#94a3b8}
+.pro ul{margin:0 0 10px;padding-left:18px;font-size:.86rem;color:#cbd5e1}
+
+.foot{font-size:.82rem;color:var(--muted);padding:4px 2px 0}
+.foot p{margin:0 0 8px}
+.foot a{color:var(--blue-600);font-weight:600;text-decoration:none}
+.legal{background:var(--amber-bg);border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:11px 13px;font-size:.84rem;margin-top:12px}
+.legal strong{color:#78350f}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <span class="hero-mark" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0f172a"/><path d="M32 22h26l14 14v42a4 4 0 0 1-4 4H32a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="none" stroke="#f8fafc" stroke-width="6"/><path d="M58 22v14h14" fill="none" stroke="#f8fafc" stroke-width="6"/><path d="M38 52h24M38 62h24M38 72h14" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/></svg>
+    </span>
+    <div>
+      <h1>Cotizaciones y cuentas de cobro</h1>
+      <p class="hero-sub">Escribe tus datos una vez, agrega lo que cobras y baja el PDF listo para mandar por WhatsApp.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-label">1. Tus datos</div>
+    <div class="field">
+      <label for="neg-nombre">Nombre del negocio o de quien cobra</label>
+      <input type="text" id="neg-nombre" placeholder="Ej: Peluches Mundo Disney" autocomplete="organization">
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="neg-tel">Teléfono</label>
+        <input type="tel" id="neg-tel" placeholder="Ej: 300 123 4567" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label for="neg-ciudad">Ciudad</label>
+        <input type="text" id="neg-ciudad" placeholder="Ej: Bucaramanga" autocomplete="address-level2">
+      </div>
+    </div>
+    <p class="note">Se guardan solo en este celular. La próxima vez ya están puestos.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-label">2. El documento</div>
+    <div class="chips chips-2" id="tipo">
+      <button type="button" class="chip is-active" data-tipo="cotizacion">
+        <span class="chip-title">Cotización</span>
+        <span class="chip-meta">Le pasas el precio al cliente</span>
+      </button>
+      <button type="button" class="chip" data-tipo="cuenta">
+        <span class="chip-title">Cuenta de cobro</span>
+        <span class="chip-meta">Ya hiciste el trabajo y cobras</span>
+      </button>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div class="field">
+        <label for="doc-num">Número</label>
+        <input type="text" id="doc-num" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="doc-fecha">Fecha</label>
+        <input type="date" id="doc-fecha">
+      </div>
+    </div>
+    <div class="field">
+      <label for="cliente">Cliente <span class="hint">(opcional)</span></label>
+      <input type="text" id="cliente" placeholder="Nombre de la persona o del negocio">
+    </div>
+    <div class="field">
+      <label for="validez">Validez <span class="hint">(días)</span></label>
+      <input type="number" id="validez" inputmode="numeric" min="1" max="120" step="1" value="15">
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-label">3. Lo que cobras</div>
+    <ul class="items" id="items"></ul>
+    <button type="button" class="btn btn-ghost add" id="add">+ Agregar otro ítem</button>
+    <div class="field" style="margin-top:14px">
+      <label for="iva">IVA</label>
+      <select id="iva">
+        <option value="0">Sin IVA</option>
+        <option value="19" selected>IVA Colombia 19 %</option>
+        <option value="16">IVA Venezuela 16 %</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="moneda">Moneda</label>
+      <select id="moneda">
+        <option value="COP" selected>Pesos colombianos (COP)</option>
+        <option value="VES">Bolívares (VES)</option>
+        <option value="USD">Dólares (USD)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="notas">Nota para el cliente <span class="hint">(opcional)</span></label>
+      <textarea id="notas" placeholder="Ej: Entrega en 8 días hábiles. Abono del 50 % para empezar."></textarea>
+    </div>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-label">4. Baja el PDF</div>
+    <button type="button" class="btn btn-primary btn-lg btn-block" id="go">Generar PDF</button>
+    <button type="button" class="btn btn-wa btn-block" id="wa" hidden>Compartir por WhatsApp</button>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="note" id="wa-note" hidden>WhatsApp no deja pegar el archivo solo: se abre el chat con el mensaje escrito y tú le adjuntas el PDF que acabas de bajar.</p>
+    <div class="legal">
+      <strong>Esto no es una factura electrónica.</strong> Es una cotización o una cuenta de cobro para que la mandes tú. Ante la DIAN la factura se hace con un proveedor autorizado.
+    </div>
+  </section>
+
+  <section class="pro">
+    <div class="pro-head">
+      <span class="pro-badge">Plus</span>
+      <span class="pro-count" id="pro-count">3 documentos al mes en el plan gratis</span>
+    </div>
+    <p>El plan Plus va a quitar el límite de 3 documentos, dejar subir tu logo y quitar la marca de agua del PDF. Todavía no está a la venta: cuando esté, se activa desde aquí.</p>
+    <button type="button" class="btn btn-ghost btn-block" disabled>Plan Plus — próximamente</button>
+  </section>
+
+  <footer class="foot">
+    <p><strong>Nada se sube a un servidor.</strong> El PDF se arma en tu teléfono; tus datos y los de tus clientes no salen de aquí.</p>
+    <p><a href="https://rennyardiladev.github.io/">Ver las otras herramientas</a></p>
+  </footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =================== armador de PDF (sin librerías) =================== */
+  // ==PDF-BEGIN==
+  var PW = 595.28, PH = 841.89, MG = 48, RIGHT = PW - MG;
+
+  function chw(ch, bold) {
+    var c = ch.charCodeAt(0);
+    if (c === 32) return 278;
+    if (c >= 48 && c <= 57) return 556;
+    switch (ch) {
+      case '.': case ',': case '/': case ':': return 278;
+      case '$': case '#': return 556;
+      case '%': return 889;
+      case '-': return 333;
+      case '(': case ')': return 333;
+      case '+': return 584;
+      case '°': return 400;
+    }
+    if (c >= 65 && c <= 90) return bold ? 722 : 667;
+    if (c >= 97 && c <= 122) return bold ? 556 : 500;
+    return 500;
+  }
+  function twidth(s, size, bold) {
+    var w = 0;
+    for (var i = 0; i < s.length; i++) w += chw(s.charAt(i), bold);
+    return w * size / 1000;
+  }
+  function wrap(s, maxW, size, bold) {
+    var words = String(s).split(/\s+/).filter(Boolean), lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = cur ? cur + ' ' + words[i] : words[i];
+      if (twidth(t, size, bold) * 1.04 <= maxW) { cur = t; continue; }
+      if (cur) lines.push(cur);
+      // palabra sola más larga que la columna: se parte
+      var w = words[i];
+      while (twidth(w, size, bold) * 1.04 > maxW && w.length > 1) {
+        var k = w.length;
+        while (k > 1 && twidth(w.slice(0, k), size, bold) * 1.04 > maxW) k--;
+        lines.push(w.slice(0, k)); w = w.slice(k);
+      }
+      cur = w;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function clean(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2013|\u2014/g, '-').replace(/\u00A0/g, ' ')
+      .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
+  }
+  function esc(s) { return clean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  function num(v) { return (Math.round(v * 100) / 100).toString(); }
+
+  function Pdf() { this.pages = []; this.ops = []; }
+  Pdf.prototype.newPage = function () { this.pages.push(this.ops.join('\n')); this.ops = []; };
+  Pdf.prototype.rect = function (x, y, w, h, col) {
+    this.ops.push('q ' + num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' rg ' +
+      num(x) + ' ' + num(PH - y - h) + ' ' + num(w) + ' ' + num(h) + ' re f Q');
+  };
+  Pdf.prototype.line = function (x1, y1, x2, y2, w, col) {
+    col = col || [0.85, 0.88, 0.92];
+    this.ops.push('q ' + num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' RG ' + num(w) + ' w ' +
+      num(x1) + ' ' + num(PH - y1) + ' m ' + num(x2) + ' ' + num(PH - y2) + ' l S Q');
+  };
+  Pdf.prototype.text = function (x, y, s, size, bold, col) {
+    col = col || [0.06, 0.09, 0.16];
+    this.ops.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + num(size) + ' Tf ' +
+      num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' rg 1 0 0 1 ' +
+      num(x) + ' ' + num(PH - y) + ' Tm (' + esc(s) + ') Tj ET');
+  };
+  Pdf.prototype.textRight = function (xr, y, s, size, bold, col) {
+    this.text(xr - twidth(clean(s), size, bold), y, s, size, bold, col);
+  };
+  Pdf.prototype.textCenter = function (xc, y, s, size, bold, col) {
+    this.text(xc - twidth(clean(s), size, bold) / 2, y, s, size, bold, col);
+  };
+  Pdf.prototype.image = function (x, y, w, h) {
+    this.ops.push('q ' + num(w) + ' 0 0 ' + num(h) + ' ' + num(x) + ' ' + num(PH - y - h) + ' cm /Im0 Do Q');
+  };
+
+  var INK = [0.06, 0.09, 0.16], GREY = [0.42, 0.47, 0.55], SOFT = [0.85, 0.88, 0.92];
+
+  function buildPDF(doc) {
+    var p = new Pdf();
+    var y = 56, yL = y, yR = y;
+
+    function pie() {
+      p.line(MG, PH - 70, RIGHT, PH - 70, 0.7, [0.88, 0.9, 0.93]);
+      p.text(MG, PH - 56, doc.footLine, 7.5, false, GREY);
+      if (doc.watermark) {
+        p.textCenter(PW / 2, PH - 42, 'Hecho con Cotizaciones · rennyardiladev.github.io/cotizaciones', 7.5, false, [0.62, 0.66, 0.72]);
+      }
+    }
+    function salto() { pie(); p.newPage(); y = 56; }
+
+    // ---- encabezado ----
+    if (doc.logo) {
+      var lh = 44, lw = doc.logo.w * lh / doc.logo.h;
+      if (lw > 150) { lw = 150; lh = doc.logo.h * lw / doc.logo.w; }
+      p.image(MG, y, lw, lh);
+      yL = y + lh + 10;
+    }
+    var nombre = wrap(doc.biz.name || 'Mi negocio', 258, 15, true);
+    for (var i = 0; i < nombre.length; i++) p.text(MG, yL + 12 + i * 17, nombre[i], 15, true, INK);
+    yL += 12 + (nombre.length - 1) * 17;
+    var contacto = [doc.biz.phone, doc.biz.city].filter(Boolean).join(' · ');
+    if (contacto) { yL += 14; p.text(MG, yL, contacto, 9, false, GREY); }
+
+    var xR = 330;
+    p.text(xR, y + 11, doc.type === 'cuenta' ? 'CUENTA DE COBRO' : 'COTIZACIÓN', 12.5, true, INK);
+    p.text(xR, y + 26, 'N° ' + doc.number, 10, true, INK);
+    p.text(xR, y + 40, 'Fecha: ' + doc.dateText, 9, false, GREY);
+    var val = wrap(doc.validityText, RIGHT - xR, 8.5, false);
+    for (var j = 0; j < val.length; j++) p.text(xR, y + 53 + j * 11.5, val[j], 8.5, false, GREY);
+    yR = y + 53 + (val.length - 1) * 11.5;
+
+    y = Math.max(yL, yR) + 16;
+    p.line(MG, y, RIGHT, y, 1, [0.8, 0.84, 0.89]);
+    y += 22;
+
+    // ---- cliente ----
+    if (doc.client) {
+      p.text(MG, y, 'Para', 8, true, GREY);
+      var cl = wrap(doc.client, 300, 10.5, true);
+      for (var k = 0; k < cl.length; k++) p.text(MG, y + 13 + k * 13, cl[k], 10.5, true, INK);
+      y += 15 + cl.length * 13;
+      y += 6;
+    }
+
+    // ---- tabla ----
+    var cDesc = MG + 10, cQty = 352, cUnit = 452, cTot = RIGHT - 10, wDesc = 250;
+    function cabecera() {
+      p.rect(MG, y, RIGHT - MG, 22, [0.94, 0.96, 0.99]);
+      p.text(cDesc, y + 15, 'DESCRIPCIÓN', 8, true, GREY);
+      p.textRight(cQty, y + 15, 'CANT.', 8, true, GREY);
+      p.textRight(cUnit, y + 15, 'VALOR UNIT.', 8, true, GREY);
+      p.textRight(cTot, y + 15, 'TOTAL', 8, true, GREY);
+      y += 22;
+    }
+    cabecera();
+
+    for (var n = 0; n < doc.items.length; n++) {
+      var it = doc.items[n];
+      var ln = wrap(it.desc, wDesc, 9.5, false);
+      var alto = Math.max(22, ln.length * 12.5 + 10);
+      if (y + alto > PH - 110) { salto(); cabecera(); }
+      for (var m = 0; m < ln.length; m++) p.text(cDesc, y + 14 + m * 12.5, ln[m], 9.5, false, INK);
+      p.textRight(cQty, y + 14, it.qty, 9.5, false, INK);
+      p.textRight(cUnit, y + 14, doc.fmt(it.unitCents), 9.5, false, INK);
+      p.textRight(cTot, y + 14, doc.fmt(it.totalCents), 9.5, true, INK);
+      y += alto;
+      p.line(MG, y, RIGHT, y, 0.6, SOFT);
+    }
+
+    // ---- totales ----
+    y += 14;
+    var filas = [['Subtotal', doc.fmt(doc.subtotalCents)]];
+    if (doc.ivaPct > 0) filas.push(['IVA ' + doc.ivaPct + ' %', doc.fmt(doc.ivaCents)]);
+    if (y + 30 + filas.length * 16 > PH - 110) { salto(); y = 70; }
+    for (var f = 0; f < filas.length; f++) {
+      p.text(360, y + 12 + f * 16, filas[f][0], 9.5, false, GREY);
+      p.textRight(cTot, y + 12 + f * 16, filas[f][1], 9.5, false, INK);
+    }
+    y += 12 + filas.length * 16 + 4;
+    p.line(360, y, RIGHT, y, 0.8, SOFT);
+    p.text(360, y + 18, 'TOTAL', 11, true, INK);
+    p.textRight(cTot, y + 18, doc.fmt(doc.totalCents), 13, true, INK);
+    y += 34;
+
+    // ---- nota ----
+    if (doc.notes) {
+      var nl = wrap(doc.notes, RIGHT - MG, 9, false);
+      if (y + 30 + nl.length * 12 > PH - 90) { salto(); y = 70; }
+      y += 8;
+      p.text(MG, y, 'Nota', 8, true, GREY);
+      for (var q = 0; q < nl.length; q++) p.text(MG, y + 13 + q * 12, nl[q], 9, false, [0.2, 0.25, 0.32]);
+      y += 15 + nl.length * 12;
+    }
+
+    pie();
+    p.pages.push(p.ops.join('\n'));
+    return p.pages;
+  }
+
+  function assemblar(paginas, logo) {
+    var objs = [], i, nPag = paginas.length;
+    var base = logo ? 6 : 5;
+    var kids = [];
+    for (i = 0; i < nPag; i++) kids.push((base + i * 2) + ' 0 R');
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = '<< /Type /Pages /Count ' + nPag + ' /Kids [' + kids.join(' ') + '] >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    if (logo) {
+      objs[5] = '<< /Type /XObject /Subtype /Image /Width ' + logo.w + ' /Height ' + logo.h +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + logo.bytes.length + ' >>\nstream\n' +
+        logo.bytes + '\nendstream';
+    }
+    var recursos = '<< /Font << /F1 3 0 R /F2 4 0 R >>' + (logo ? ' /XObject << /Im0 5 0 R >>' : '') + ' >>';
+    for (i = 0; i < nPag; i++) {
+      var nP = base + i * 2, nC = nP + 1;
+      objs[nP] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources ' +
+        recursos + ' /Contents ' + nC + ' 0 R >>';
+      var flujo = paginas[i];
+      objs[nC] = '<< /Length ' + flujo.length + ' >>\nstream\n' + flujo + '\nendstream';
+    }
+    var total = objs.length - 1, out = '%PDF-1.4\n', offs = [];
+    for (i = 1; i <= total; i++) {
+      offs[i] = out.length;
+      out += i + ' 0 obj\n' + objs[i] + '\nendobj\n';
+    }
+    var xref = out.length;
+    out += 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (i = 1; i <= total; i++) {
+      var o = String(offs[i]);
+      while (o.length < 10) o = '0' + o;
+      out += o + ' 00000 n \n';
+    }
+    out += 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return out;
+  }
+
+  function aBytes(str) {
+    var u = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) u[i] = str.charCodeAt(i) & 0xFF;
+    return u;
+  }
+  // ==PDF-END==
+
+  /* =================== la página =================== */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var FREE_POR_MES = 3;
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  var memoria = {};
+  function guardar(k, v) {
+    memoria[k] = v;
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function leer(k, def) {
+    if (k in memoria) return memoria[k];
+    var v = def;
+    try { var raw = localStorage.getItem(k); if (raw) v = JSON.parse(raw); } catch (e) {}
+    memoria[k] = v;
+    return v;
+  }
+
+  var tipo = 'cotizacion';
+  var items = [];
+  var ultimoPdf = null;
+
+  function hoyISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fechaLarga(iso) {
+    var p = String(iso || hoyISO()).split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear();
+  }
+  function masDias(iso, dias) {
+    var p = String(iso || hoyISO()).split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    d.setDate(d.getDate() + (parseInt(dias, 10) || 0));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function moneda() { return $('#moneda').value; }
+  function fmt(cents) {
+    var n = Math.round((cents || 0) / 100);
+    var usd = moneda() === 'USD';
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, usd ? ',' : '.');
+    var signo = n < 0 ? '-' : '';
+    return signo + (usd ? 'US$' : '$') + s;
+  }
+  function soloDigitos(s) { return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
+  function miles(s) {
+    var d = soloDigitos(s);
+    return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+  }
+  function aNumero(s) {
+    var t = String(s == null ? '' : s).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
+    var v = parseFloat(t);
+    return isNaN(v) ? 0 : v;
+  }
+
+  /* ---- ítems ---- */
+  function pintarItems() {
+    var ul = $('#items');
+    ul.innerHTML = '';
+    items.forEach(function (it, i) {
+      var li = document.createElement('li');
+      li.className = 'item-row';
+      li.innerHTML =
+        '<div class="item-top"><span class="item-num">Ítem ' + (i + 1) + '</span>' +
+        '<button type="button" class="btn btn-mini" data-borrar="' + i + '">Borrar</button></div>' +
+        '<div class="field"><label for="d' + i + '">Qué es</label>' +
+        '<input type="text" id="d' + i + '" data-campo="desc" data-i="' + i + '" placeholder="Ej: Peluche de 30 cm personalizado" value="' + escapar(it.desc) + '"></div>' +
+        '<div class="item-line">' +
+        '<div class="field qty"><label for="q' + i + '">Cantidad</label>' +
+        '<input type="text" id="q' + i + '" inputmode="decimal" data-campo="qty" data-i="' + i + '" value="' + escapar(it.qty) + '"></div>' +
+        '<div class="field price"><label for="p' + i + '">Valor unitario</label>' +
+        '<input type="text" id="p' + i + '" inputmode="numeric" data-campo="price" data-i="' + i + '" placeholder="0" value="' + escapar(it.price) + '"></div>' +
+        '</div>' +
+        '<div class="item-sub">Total del ítem: <strong>' + fmt(totalItem(it)) + '</strong></div>';
+      ul.appendChild(li);
+    });
+  }
+  function escapar(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function totalItem(it) {
+    return Math.round(aNumero(it.qty) * (parseInt(soloDigitos(it.price), 10) || 0) * 100);
+  }
+  function sumas() {
+    var sub = 0;
+    items.forEach(function (it) { sub += totalItem(it); });
+    var pct = parseInt($('#iva').value, 10) || 0;
+    var iva = Math.round(sub * pct / 100);
+    return { sub: sub, pct: pct, iva: iva, total: sub + iva };
+  }
+  function pintarTotales() {
+    var s = sumas();
+    var html = '<div><span>Subtotal</span><span>' + fmt(s.sub) + '</span></div>';
+    if (s.pct > 0) html += '<div><span>IVA ' + s.pct + ' %</span><span>' + fmt(s.iva) + '</span></div>';
+    html += '<div class="grand"><span>Total</span><span>' + fmt(s.total) + '</span></div>';
+    $('#totals').innerHTML = html;
+  }
+
+  /* ---- contador del plan gratis ---- */
+  function mesActual() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); }
+  function cuentaMes() {
+    var c = leer('cotiz.contador', null);
+    if (!c || c.ym !== mesActual()) return 0;
+    return c.n || 0;
+  }
+  function pintarContador() {
+    var n = cuentaMes();
+    $('#pro-count').textContent = (FREE_POR_MES - n) + ' de ' + FREE_POR_MES + ' documentos gratis este mes';
+  }
+
+  /* ---- armar el PDF ---- */
+  function generar() {
+    var st = $('#status');
+    st.className = 'status';
+    var neg = {
+      name: $('#neg-nombre').value.trim(),
+      phone: $('#neg-tel').value.trim(),
+      city: $('#neg-ciudad').value.trim()
+    };
+    if (!neg.name) {
+      st.className = 'status is-error';
+      st.textContent = 'Falta el nombre del negocio o de quien cobra.';
+      $('#neg-nombre').focus();
+      return;
+    }
+    var limpios = items.filter(function (it) {
+      return it.desc.trim() && aNumero(it.qty) > 0 && (parseInt(soloDigitos(it.price), 10) || 0) > 0;
+    });
+    if (!limpios.length) {
+      st.className = 'status is-error';
+      st.textContent = 'Agrega al menos un ítem con qué es, cantidad y valor.';
+      return;
+    }
+    if (cuentaMes() >= FREE_POR_MES) {
+      st.className = 'status is-error';
+      var d = new Date();
+      st.textContent = 'Llegaste a los ' + FREE_POR_MES + ' documentos gratis de ' + MESES[d.getMonth()] + '. El plan Plus quita el límite, pero todavía no está a la venta.';
+      return;
+    }
+
+    var s = sumas();
+    var num = $('#doc-num').value.trim() || '0001';
+    var fecha = $('#doc-fecha').value || hoyISO();
+    var dias = parseInt($('#validez').value, 10) || 15;
+    var esCuenta = tipo === 'cuenta';
+    var doc = {
+      type: tipo,
+      number: num,
+      dateText: fechaLarga(fecha),
+      validityText: esCuenta
+        ? 'Para pagar dentro de ' + dias + ' días, hasta el ' + fechaLarga(masDias(fecha, dias)) + '.'
+        : 'Válida por ' + dias + ' días, hasta el ' + fechaLarga(masDias(fecha, dias)) + '.',
+      biz: neg,
+      client: $('#cliente').value.trim(),
+      items: limpios.map(function (it) {
+        return {
+          desc: it.desc.trim(),
+          qty: String(aNumero(it.qty)).replace('.', ','),
+          unitCents: (parseInt(soloDigitos(it.price), 10) || 0) * 100,
+          totalCents: totalItem(it)
+        };
+      }),
+      subtotalCents: s.sub,
+      ivaPct: s.pct,
+      ivaCents: s.iva,
+      totalCents: s.total,
+      notes: $('#notas').value.trim(),
+      logo: null,
+      watermark: true,
+      fmt: fmt,
+      footLine: esCuenta
+        ? 'Cuenta de cobro. No es factura electrónica ante la DIAN.'
+        : 'Cotización sujeta a disponibilidad. No es factura electrónica ante la DIAN.'
+    };
+
+    var bytes;
+    try {
+      bytes = aBytes(assemblar(buildPDF(doc), null));
+    } catch (e) {
+      st.className = 'status is-error';
+      st.textContent = 'No se pudo armar el PDF: ' + e.message;
+      return;
+    }
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var nombre = (esCuenta ? 'Cuenta-de-cobro-' : 'Cotizacion-') + num + '.pdf';
+    var a = document.createElement('a');
+    a.href = url; a.download = nombre; document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    ultimoPdf = { url: url, nombre: nombre };
+
+    // contador y numeración
+    guardar('cotiz.contador', { ym: mesActual(), n: cuentaMes() + 1 });
+    guardar('cotiz.negocio', neg);
+    var sig = (parseInt(num.replace(/\D/g, ''), 10) || 0) + 1;
+    guardar('cotiz.siguiente', String(sig).padStart(num.replace(/\D/g, '').length || 4, '0'));
+    $('#doc-num').value = leer('cotiz.siguiente', '0001');
+    pintarContador();
+
+    st.className = 'status is-ok';
+    st.innerHTML = 'Listo: ' + escapar(nombre) + ' se bajó a tu celular. ' +
+      '<a href="' + url + '" target="_blank" rel="noopener">Ver el PDF</a>';
+    $('#wa').hidden = false;
+    $('#wa-note').hidden = false;
+  }
+
+  function compartir() {
+    if (!ultimoPdf) return;
+    var total = fmt(sumas().total);
+    var cliente = $('#cliente').value.trim();
+    var num = $('#doc-num').value.trim();
+    var saludo = cliente ? 'Hola ' + cliente + ', ' : 'Hola, ';
+    var que = tipo === 'cuenta' ? 'la cuenta de cobro' : 'la cotización';
+    var msg = saludo + 'te mando ' + que + ' N° ' + num + ' por ' + total + '. Cualquier cosa me dices.';
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+
+  /* ---- arranque ---- */
+  function arrancar() {
+    var neg = leer('cotiz.negocio', {});
+    $('#neg-nombre').value = neg.name || '';
+    $('#neg-tel').value = neg.phone || '';
+    $('#neg-ciudad').value = neg.city || '';
+    $('#doc-fecha').value = hoyISO();
+    $('#doc-num').value = leer('cotiz.siguiente', '0001');
+    items = [{ desc: '', qty: '1', price: '' }];
+    pintarItems();
+    pintarTotales();
+    pintarContador();
+
+    $('#items').addEventListener('input', function (e) {
+      var el = e.target, i = parseInt(el.getAttribute('data-i'), 10);
+      if (isNaN(i) || !items[i]) return;
+      var campo = el.getAttribute('data-campo');
+      if (campo === 'price') {
+        el.value = miles(el.value);
+        items[i].price = el.value;
+      } else if (campo === 'qty') {
+        el.value = el.value.replace(/[^\d.,]/g, '');
+        items[i].qty = el.value;
+      } else {
+        items[i].desc = el.value;
+      }
+      var fila = el.closest('.item-row');
+      if (fila) fila.querySelector('.item-sub strong').textContent = fmt(totalItem(items[i]));
+      pintarTotales();
+    });
+    $('#items').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-borrar]');
+      if (!b) return;
+      var i = parseInt(b.getAttribute('data-borrar'), 10);
+      items.splice(i, 1);
+      if (!items.length) items.push({ desc: '', qty: '1', price: '' });
+      pintarItems();
+      pintarTotales();
+    });
+    $('#add').addEventListener('click', function () {
+      items.push({ desc: '', qty: '1', price: '' });
+      pintarItems();
+      pintarTotales();
+      var ultimo = $('#items').lastElementChild;
+      if (ultimo) ultimo.querySelector('input').focus();
+    });
+    $('#iva').addEventListener('change', pintarTotales);
+    $('#moneda').addEventListener('change', function () { pintarItems(); pintarTotales(); });
+    $('#tipo').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-tipo]');
+      if (!c) return;
+      tipo = c.getAttribute('data-tipo');
+      $$('#tipo .chip').forEach(function (x) { x.classList.toggle('is-active', x === c); });
+      $('#wa').hidden = true;
+      $('#wa-note').hidden = true;
+    });
+    $('#go').addEventListener('click', generar);
+    $('#wa').addEventListener('click', compartir);
+    ['#neg-nombre', '#neg-tel', '#neg-ciudad'].forEach(function (sel) {
+      $(sel).addEventListener('change', function () {
+        guardar('cotiz.negocio', {
+          name: $('#neg-nombre').value.trim(),
+          phone: $('#neg-tel').value.trim(),
+          city: $('#neg-ciudad').value.trim()
+        });
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+})();
+</script>
+</body>
+</html>
